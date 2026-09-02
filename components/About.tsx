@@ -103,33 +103,12 @@ export default function About() {
           {/* Bio */}
           <div 
             ref={el => { cardsRef.current[2] = el; }}
-            className="col-span-1 md:col-span-1 glass-panel rounded-3xl p-8 flex flex-col justify-center group hover:border-white/20 transition-colors duration-500 preserve-3d min-h-[300px]"
+            className="col-span-1 md:col-span-3 glass-panel rounded-3xl p-8 flex flex-col justify-center group hover:border-white/20 transition-colors duration-500 preserve-3d min-h-[200px]"
           >
             <h4 className="text-white font-sans text-xs mb-6 opacity-50 uppercase tracking-[0.2em]" style={{ transform: "translateZ(30px)" }}>Operator Bio</h4>
             <p className="text-neutral-400 leading-relaxed text-sm lg:text-base font-light" style={{ transform: "translateZ(50px)" }}>
               {about.bio}
             </p>
-          </div>
-
-          {/* Skills Cloud */}
-          <div 
-            ref={el => { cardsRef.current[3] = el; }}
-            className="col-span-1 md:col-span-2 glass-panel rounded-3xl p-8 flex flex-col justify-center group hover:border-white/20 transition-colors duration-500 overflow-hidden relative preserve-3d min-h-[300px]"
-          >
-            <div className="absolute top-0 right-0 w-64 h-64 bg-accent-primary/10 blur-[100px] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            
-            <h4 className="text-white font-sans text-xs mb-8 opacity-50 uppercase tracking-[0.2em] relative z-10" style={{ transform: "translateZ(30px)" }}>Tech Stack</h4>
-            
-            <div className="flex flex-wrap gap-3 relative z-10" style={{ transform: "translateZ(50px)" }}>
-              {about.skills?.map((skill: string, index: number) => (
-                <span 
-                  key={index} 
-                  className="px-4 py-2 rounded-full border border-white/10 bg-white/5 text-white text-xs font-sans tracking-widest hover:border-accent-secondary hover:text-accent-secondary hover:shadow-[0_0_15px_rgba(96,165,250,0.3)] transition-all duration-300 cursor-default"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
           </div>
 
         </div>
