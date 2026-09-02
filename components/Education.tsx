@@ -1,22 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
-import { Loader2 } from "lucide-react";
-import { getEducation } from "@/lib/api";
+import { educationData as education } from "@/data/education";
 
 export default function Education() {
   const containerRef = useRef<HTMLElement>(null);
 
-  const { data: education, isLoading, isError } = useQuery({
-    queryKey: ["education"],
-    queryFn: getEducation,
-  });
-
   useEffect(() => {
-    if (isLoading || isError || !education) return;
+    if (!containerRef.current) return;
 
     gsap.registerPlugin(ScrollTrigger);
 
@@ -43,17 +36,7 @@ export default function Education() {
     }, containerRef);
     
     return () => ctx.revert();
-  }, [isLoading, isError, education]);
-
-  if (isLoading) {
-    return (
-      <section className="min-h-screen flex flex-col items-center justify-center border-t border-white/5">
-        <Loader2 className="w-8 h-8 animate-spin text-accent-secondary mb-4" />
-      </section>
-    );
-  }
-
-  if (isError || !education) return null;
+  }, [education]);
 
   return (
     <section ref={containerRef} className="relative py-32 px-6 md:px-12 bg-background border-t border-white/5 overflow-hidden perspective-1000">
@@ -69,7 +52,7 @@ export default function Education() {
         <div className="flex flex-col gap-12">
           {education?.map((edu: any, index: number) => (
             <div 
-              key={edu._id} 
+              key={edu.id} 
               className={`edu-card group relative w-full md:w-3/4 ${index % 2 === 0 ? 'mr-auto' : 'ml-auto md:text-right'} glass-panel rounded-3xl p-8 md:p-12 preserve-3d shadow-[0_0_40px_rgba(59,130,246,0.05)] hover:border-accent-secondary/30 transition-all duration-500`}
             >
               

@@ -1,24 +1,18 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import Magnetic from "./Magnetic";
-import { ArrowUpRight, Loader2 } from "lucide-react";
-import { getProjects } from "@/lib/api";
+import { ArrowUpRight } from "lucide-react";
+import { projectsData as projects } from "@/data/projects";
 
 export default function Projects() {
   const sectionRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const { data: projects, isLoading, isError } = useQuery({
-    queryKey: ["projects"],
-    queryFn: getProjects,
-  });
-
   useEffect(() => {
-    if (isLoading || isError || !projects) return;
+    if (!projects) return;
 
     gsap.registerPlugin(ScrollTrigger);
 
@@ -41,17 +35,7 @@ export default function Projects() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [isLoading, isError, projects]); 
-
-  if (isLoading) {
-    return (
-      <section className="h-screen flex flex-col items-center justify-center border-t border-white/5">
-        <Loader2 className="w-8 h-8 animate-spin text-accent-primary mb-4" />
-      </section>
-    );
-  }
-
-  if (isError) return null;
+  }, [projects]);
 
   return (
     <section ref={sectionRef} className="relative h-screen overflow-hidden bg-background z-20 border-t border-white/5">
@@ -72,7 +56,7 @@ export default function Projects() {
         </div>
 
         {projects?.map((project: any, index: number) => (
-          <div key={project._id} className="w-[100vw] h-full flex items-center justify-center shrink-0 px-4 md:px-12 perspective-1000">
+          <div key={project.id} className="w-[100vw] h-full flex items-center justify-center shrink-0 px-4 md:px-12 perspective-1000">
             <div className="w-full max-w-7xl h-[70vh] md:h-[80vh] glass-panel rounded-3xl overflow-hidden relative group shadow-[0_0_50px_rgba(59,130,246,0.1)] preserve-3d flex flex-col md:flex-row border border-white/10">
               
               {/* Dynamic Glow Background */}

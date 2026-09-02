@@ -1,24 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
-import { Loader2 } from "lucide-react";
-import { getAbout } from "@/lib/api";
+import { aboutData as about } from "@/data/about";
 import InteractiveLens from "./InteractiveLens";
 
 export default function About() {
   const containerRef = useRef<HTMLElement>(null);
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
 
-  const { data: about, isLoading, isError } = useQuery({
-    queryKey: ["about"],
-    queryFn: getAbout,
-  });
-
   useEffect(() => {
-    if (isLoading || isError || !about || !containerRef.current) return;
+    if (!containerRef.current) return;
 
     gsap.registerPlugin(ScrollTrigger);
 
@@ -69,17 +62,7 @@ export default function About() {
     }, containerRef);
 
     return () => ctx.revert();
-  }, [isLoading, isError, about]);
-
-  if (isLoading) {
-    return (
-      <section className="h-screen flex flex-col items-center justify-center border-t border-white/5">
-        <Loader2 className="w-8 h-8 animate-spin text-accent-primary mb-4" />
-      </section>
-    );
-  }
-
-  if (isError || !about) return null;
+  }, [about]);
 
   return (
     <section ref={containerRef} className="relative min-h-screen w-full flex items-center justify-center py-32 bg-background perspective-1000 overflow-hidden border-t border-white/5">
