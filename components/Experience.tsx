@@ -1,23 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
-import { Loader2 } from "lucide-react";
-import { getExperience } from "@/lib/api";
+import { experienceData as experience } from "@/data/experience";
 
 export default function Experience() {
   const containerRef = useRef<HTMLElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
 
-  const { data: experience, isLoading, isError } = useQuery({
-    queryKey: ["experience"],
-    queryFn: getExperience,
-  });
-
   useEffect(() => {
-    if (isLoading || isError || !experience) return;
+    if (!experience) return;
 
     gsap.registerPlugin(ScrollTrigger);
 
@@ -45,17 +38,7 @@ export default function Experience() {
     }, containerRef);
 
     return () => ctx.revert();
-  }, [isLoading, isError, experience]);
-
-  if (isLoading) {
-    return (
-      <section className="min-h-screen flex flex-col items-center justify-center border-t border-white/5">
-        <Loader2 className="w-8 h-8 animate-spin text-accent-primary mb-4" />
-      </section>
-    );
-  }
-
-  if (isError) return null;
+  }, [experience]);
 
   return (
     <section ref={containerRef} className="relative py-32 px-6 md:px-12 bg-background border-t border-white/5 overflow-hidden perspective-1000">
@@ -75,7 +58,7 @@ export default function Experience() {
 
           {experience?.map((job: any, index: number) => (
             <div 
-              key={job._id} 
+              key={job.id} 
               className={`timeline-card relative w-full flex flex-col md:flex-row justify-between items-center group preserve-3d sticky top-32`}
               style={{ zIndex: index }}
             >

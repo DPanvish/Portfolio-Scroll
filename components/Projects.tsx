@@ -1,150 +1,207 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
-import Magnetic from "./Magnetic";
-import { ArrowUpRight, Loader2 } from "lucide-react";
-import { getProjects } from "@/lib/api";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { projectsData as projects } from "@/data/projects";
 
 export default function Projects() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  const { data: projects, isLoading, isError } = useQuery({
-    queryKey: ["projects"],
-    queryFn: getProjects,
-  });
+  const activeProject = projects[activeIndex];
 
   useEffect(() => {
-    if (isLoading || isError || !projects) return;
-
+    if (!projects || !containerRef.current) return;
     gsap.registerPlugin(ScrollTrigger);
 
-    const ctx = gsap.context(() => {
-      const scrollWidth = containerRef.current?.scrollWidth || 0;
-      const viewportWidth = window.innerWidth;
-
-      gsap.to(containerRef.current, {
-        x: -(scrollWidth - viewportWidth),
-        ease: "none",
+    gsap.fromTo(containerRef.current,
+      { opacity: 0, y: 50 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 1.2,
+        ease: "power2.out",
         scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: () => `+=${scrollWidth}`,
-          pin: true,
-          scrub: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, [isLoading, isError, projects]); 
-
-  if (isLoading) {
-    return (
-      <section className="h-screen flex flex-col items-center justify-center border-t border-white/5">
-        <Loader2 className="w-8 h-8 animate-spin text-accent-primary mb-4" />
-      </section>
+          trigger: containerRef.current,
+          start: "top 80%",
+        }
+      }
     );
-  }
+  }, []);
 
-  if (isError) return null;
+  // Cyberpunk Terminal Text Reveal when activeIndex changes
+  useEffect(() => {
+    if (!cardRef.current || !titleRef.current) return;
+    
+    // Card entrance
+    gsap.fromTo(cardRef.current, 
+      { opacity: 0, x: 50, scale: 0.95 }, 
+      { opacity: 1, x: 0, scale: 1, duration: 0.6, ease: "power4.out" }
+    );
+
+    // Text decoding effect on the title
+    const originalText = activeProject.title;
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*";
+    
+    let obj = { value: 0 };
+    gsap.to(obj, {
+      value: originalText.length,
+      duration: 0.8,
+      ease: "none",
+      onUpdate: () => {
+        if (titleRef.current) {
+          const currentLength = Math.floor(obj.value);
+          const decoded = originalText.substring(0, currentLength);
+          let scrambled = "";
+          for(let i = 0; i < originalText.length - currentLength; i++) {
+            scrambled += chars[Math.floor(Math.random() * chars.length)];
+          }
+          titleRef.current.innerText = decoded + scrambled;
+        }
+      },
+      onComplete: () => {
+        if (titleRef.current) titleRef.current.innerText = originalText;
+      }
+    });
+
+  }, [activeIndex, activeProject.title]);
+
+  if (!projects || projects.length === 0) return null;
 
   return (
-    <section ref={sectionRef} className="relative h-screen overflow-hidden bg-background z-20 border-t border-white/5">
+    <section ref={containerRef} className="relative py-32 px-6 md:px-12 z-20 border-t border-white/5 bg-transparent min-h-screen flex flex-col justify-center">
       
-      {/* Intense Background Glow */}
-      <div className="absolute top-1/4 left-1/4 w-[40vw] h-[40vw] rounded-full bg-accent-primary/10 blur-[150px] pointer-events-none transform-gpu" />
-
-      <div ref={containerRef} className="flex h-full w-max items-center relative z-10">
+      <div className="max-w-7xl mx-auto w-full relative z-10">
         
-        {/* Intro Panel */}
-        <div className="w-[100vw] h-full flex flex-col justify-center px-6 md:px-20 shrink-0">
-          <h2 className="font-sans text-xs md:text-sm tracking-[0.4em] uppercase text-accent-secondary mb-8 drop-shadow-[0_0_10px_rgba(96,165,250,0.3)]">
-            Selected Archives
+        <div className="mb-16">
+          <h2 className="font-sans text-xs md:text-sm tracking-[0.4em] uppercase text-accent-secondary mb-4 drop-shadow-[0_0_10px_rgba(244,63,94,0.3)]">
+            SYSTEM.ARCHIVES
           </h2>
-          <h3 className="font-serif text-5xl md:text-8xl font-bold tracking-tighter text-white max-w-4xl leading-tight">
-            Architecting solutions that bridge <span className="text-glow text-accent-primary">complex logic</span> and <span className="text-glow text-accent-secondary">premium aesthetics.</span>
+          <h3 className="font-serif text-4xl md:text-6xl font-bold tracking-tighter text-white uppercase text-glow">
+            Deployed <span className="text-accent-primary">Protocols</span>
           </h3>
         </div>
 
-        {projects?.map((project: any, index: number) => (
-          <div key={project._id} className="w-[100vw] h-full flex items-center justify-center shrink-0 px-4 md:px-12 perspective-1000">
-            <div className="w-full max-w-7xl h-[70vh] md:h-[80vh] glass-panel rounded-3xl overflow-hidden relative group shadow-[0_0_50px_rgba(59,130,246,0.1)] preserve-3d flex flex-col md:flex-row border border-white/10">
-              
-              {/* Dynamic Glow Background */}
-              <div className="absolute inset-0 bg-gradient-to-br from-accent-primary/5 via-transparent to-accent-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
-              
-              {/* Left Side: Immersive Floating Image */}
-              <div className="w-full md:w-1/2 h-1/2 md:h-full relative overflow-hidden preserve-3d p-4 md:p-8 flex items-center justify-center">
-                <div 
-                  className="w-full h-full rounded-2xl overflow-hidden relative shadow-[0_0_40px_rgba(0,0,0,0.8)] border border-white/10 transition-transform duration-700 ease-out group-hover:[transform:rotateY(5deg)_scale(1.05)]"
-                  style={{ transform: "translateZ(30px)" }}
-                >
+        <div className="flex flex-col lg:flex-row gap-8 lg:gap-16">
+          
+          {/* LEFT: Cyberpunk Master List */}
+          <div className="w-full lg:w-5/12 flex flex-col">
+            <div className="flex flex-col gap-3">
+              {projects.map((project: any, index: number) => {
+                const isActive = index === activeIndex;
+                return (
+                  <button
+                    key={project.id}
+                    onClick={() => setActiveIndex(index)}
+                    className={`group flex items-center p-5 rounded-none border-l-4 transition-all duration-300 text-left relative overflow-hidden ${
+                      isActive 
+                        ? "border-accent-primary bg-accent-primary/10" 
+                        : "border-white/10 bg-black/40 hover:bg-white/5 hover:border-accent-secondary/50"
+                    }`}
+                  >
+                    {/* Hover Glitch Scanline */}
+                    <div className="absolute inset-0 w-full h-[2px] bg-accent-secondary/50 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out z-0" />
+                    
+                    <div className="relative z-10 flex items-center justify-between w-full">
+                      <div className="flex items-center gap-4">
+                        <span className={`font-sans text-xs font-bold tracking-widest uppercase transition-colors ${isActive ? "text-accent-primary" : "text-neutral-500"}`}>
+                          0{index + 1}
+                        </span>
+                        <h4 className={`font-serif text-xl md:text-2xl font-bold transition-colors uppercase tracking-wider ${isActive ? "text-white text-glow" : "text-neutral-400 group-hover:text-white"}`}>
+                          {project.title}
+                        </h4>
+                      </div>
+                      
+                      <div className={`transform transition-all duration-300 ${isActive ? "opacity-100 translate-x-0 text-accent-secondary" : "opacity-0 -translate-x-4"}`}>
+                        <ArrowRight className="w-6 h-6" />
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* RIGHT: Detail Display Card */}
+          <div className="w-full lg:w-7/12 h-full">
+            <div 
+              ref={cardRef}
+              className="w-full glass-panel border border-accent-primary/20 shadow-[0_0_30px_rgba(124,58,237,0.1)] flex flex-col relative"
+              style={{ borderRadius: "0 24px 0 24px" }}
+            >
+              {/* Tactical UI Corners */}
+              <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-accent-secondary z-20" />
+              <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-accent-primary z-20" />
+
+              {/* Image Header */}
+              <div className="w-full aspect-video relative overflow-hidden bg-black flex items-center justify-center p-2 border-b border-accent-primary/20">
+                <div className="w-full h-full relative overflow-hidden">
                   <div 
-                    className="absolute inset-0 bg-cover bg-center transition-transform duration-[2s] ease-out group-hover:scale-110"
-                    style={{ backgroundImage: `url(${project.thumbnailUrl})` }}
+                    className="absolute inset-0 bg-cover bg-center transition-transform duration-[10s] ease-linear hover:scale-110 opacity-70"
+                    style={{ backgroundImage: `url(${activeProject.thumbnailUrl})` }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-50 group-hover:opacity-10 transition-opacity duration-500" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/50" />
+                  {/* Digital overlay scanlines on image */}
+                  <div className="absolute inset-0 opacity-20 pointer-events-none" style={{ backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 2px, #000 2px, #000 4px)" }} />
                 </div>
               </div>
               
-              {/* Right Side: Structured Typography */}
-              <div className="w-full md:w-1/2 h-1/2 md:h-full p-8 md:p-16 flex flex-col justify-center relative z-10 preserve-3d border-t md:border-t-0 md:border-l border-white/5 bg-black/40 backdrop-blur-xl">
+              {/* Content Detail */}
+              <div className="p-8 flex flex-col relative z-10 bg-black/60">
                 
-                <div className="relative" style={{ transform: "translateZ(50px)" }}>
-                  
-                  <div className="flex items-center gap-4 mb-6">
-                    <span className="font-sans text-accent-secondary text-sm md:text-base tracking-[0.3em] font-bold text-glow">
-                      0{index + 1}
-                    </span>
-                    <div className="h-[1px] w-12 bg-accent-secondary/50" />
-                  </div>
-                  
-                  <h4 className="font-serif text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter text-white mb-6 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-accent-secondary transition-all duration-500">
-                    {project.title}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
+                  <h4 
+                    ref={titleRef}
+                    className="font-serif text-3xl md:text-4xl font-bold tracking-tighter text-white uppercase text-glow"
+                  >
+                    {activeProject.title}
                   </h4>
                   
-                  <p className="font-sans text-neutral-400 font-light leading-relaxed mb-8 max-w-md text-sm md:text-base group-hover:text-neutral-300 transition-colors duration-500">
-                    {project.description}
-                  </p>
-                  
-                  <div className="flex flex-wrap gap-2 mb-12">
-                    {project.techStack?.map((tech: string, i: number) => (
-                      <span key={i} className="px-3 py-1 rounded-full border border-white/10 bg-white/5 text-neutral-300 text-[10px] md:text-xs font-sans tracking-widest uppercase hover:border-accent-primary hover:text-white transition-all duration-300 cursor-default">
+                  <div className="flex gap-4">
+                    {activeProject.githubUrl && (
+                      <a href={activeProject.githubUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-neutral-400 hover:text-accent-secondary transition-colors">
+                        <span className="font-sans text-[10px] uppercase tracking-widest hidden sm:inline">Source</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.02c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A4.8 4.8 0 0 0 8 18v4"></path>
+                        </svg>
+                      </a>
+                    )}
+                    {activeProject.liveUrl && (
+                      <a href={activeProject.liveUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-accent-primary hover:text-white transition-colors">
+                        <span className="font-sans text-[10px] uppercase tracking-widest hidden sm:inline">Execute</span>
+                        <ArrowUpRight className="w-5 h-5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+                
+                <div className="w-full h-[1px] bg-gradient-to-r from-accent-primary/50 to-transparent mb-6" />
+
+                <p className="font-sans text-neutral-300 font-light leading-relaxed mb-10 text-sm md:text-base">
+                  {activeProject.description}
+                </p>
+                
+                <div>
+                  <span className="font-sans text-[10px] uppercase tracking-[0.2em] text-accent-primary mb-3 block">SYS.MODULES_LOADED</span>
+                  <div className="flex flex-wrap gap-2">
+                    {activeProject.techStack?.map((tech: string, i: number) => (
+                      <span key={i} className="px-3 py-1 border border-accent-secondary/30 bg-accent-secondary/10 text-white text-[10px] font-sans tracking-widest uppercase shadow-[0_0_10px_rgba(244,63,94,0.1)]">
                         {tech}
                       </span>
                     ))}
                   </div>
-                  
-                  <div className="flex gap-6 mt-auto">
-                    {project.liveUrl && (
-                      <Magnetic>
-                        <a href={project.liveUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white text-black text-xs font-bold font-sans uppercase tracking-[0.2em] hover:scale-105 transition-transform shadow-[0_0_20px_rgba(255,255,255,0.2)]">
-                          Visit Site <ArrowUpRight className="w-4 h-4" />
-                        </a>
-                      </Magnetic>
-                    )}
-                    {project.githubUrl && (
-                      <Magnetic>
-                        <a href={project.githubUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 px-6 py-3 rounded-full border border-white/20 bg-transparent text-white text-xs font-bold font-sans uppercase tracking-[0.2em] hover:bg-white/5 transition-colors">
-                          Code <ArrowUpRight className="w-4 h-4" />
-                        </a>
-                      </Magnetic>
-                    )}
-                  </div>
-
                 </div>
+
               </div>
               
             </div>
           </div>
-        ))}
-        
-        <div className="w-[10vw] h-full shrink-0" />
+
+        </div>
       </div>
     </section>
   );
